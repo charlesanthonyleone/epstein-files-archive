@@ -96,15 +96,68 @@ async function people(q){
   $('#g').innerHTML=r.items.map(p=>`<a class="person" href="#/inbox?person=${p.id}">${av(p.name)}<span><b>${esc(p.name)}</b><small>${fmtN(p.n)} emails</small></span></a>`).join('')||'<div class="empty">No one matches.</div>';
 }
 /* Media */
+let B=null, Bkey=null;
+function stopBrowse(){if(Bkey){document.removeEventListener('keydown',Bkey);Bkey=null}const p=$('#bpanel');if(p)p.remove()}
+async function bEnsure(i){
+  if(i<0||i>=B.total)return null;
+  while(i<B.start){
+    const off=Math.max(0,B.start-B.per);
+    const r=await A(`/api/media?tab=${B.tab}&offset=${off}&limit=${B.start-off}`);
+    B.items=r.items.concat(B.items);B.start=off;
+  }
+  while(i>=B.start+B.items.length&&B.items.length+B.start<B.total){
+    const off=B.start+B.items.length;
+    const r=await A(`/api/media?tab=${B.tab}&offset=${off}&limit=${B.per}`);
+    if(!r.items.length)break;B.items=B.items.concat(r.items);
+  }
+  if(i>=B.start+B.items.length-8&&B.start+B.items.length<B.total&&!B.pref){
+    B.pref=true;const off=B.start+B.items.length;
+    A(`/api/media?tab=${B.tab}&offset=${off}&limit=${B.per}`).then(r=>{B.items=B.items.concat(r.items);B.pref=false}).catch(()=>B.pref=false);
+  }
+  return B.items[i-B.start]||null;
+}
+async function bGo(i){
+  const m=await bEnsure(i);if(!m)return;B.i=i;
+  window.open(m.url,'pdwviewer');
+  const p=$('#bpanel');if(!p)return;
+  p.querySelector('.bn').textContent=m.efta;
+  p.querySelector('.bs').textContent=dsName(m);
+  p.querySelector('.bp').textContent=`${fmtN(i+1)} of ${fmtN(B.total)}`;
+  p.querySelector('#bprev').disabled=i<=0;p.querySelector('#bnext').disabled=i>=B.total-1;
+}
+function startBrowse(items,start,total,tab,per,i){
+  stopBrowse();
+  B={items,start,total,tab,per,i,pref:false};
+  const bar=document.createElement('div');bar.id='bpanel';bar.innerHTML=`
+    <div class="bfacts"><b class="bn"></b><span class="bs"></span><span class="bp"></span></div>
+    <div class="bacts"><button class="btn" id="bprev">Previous</button><button class="btn" id="bnext">Next</button>
+    <button class="btn" id="bclose" type="button">Close</button></div>
+    <p class="bhint">Opens the official file on justice.gov in a second window. Arrow keys or swipe to step. Some files are graphic.</p>`;
+  V.appendChild(bar);
+  $('#bprev').onclick=()=>bGo(B.i-1);$('#bnext').onclick=()=>bGo(B.i+1);$('#bclose').onclick=stopBrowse;
+  Bkey=e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();bGo(B.i+1)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();bGo(B.i-1)}if(e.key==='Escape')stopBrowse()};
+  document.addEventListener('keydown',Bkey);
+  let x0=null;bar.addEventListener('touchstart',e=>{x0=e.changedTouches[0].clientX},{passive:true});
+  bar.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx<-40)bGo(B.i+1);if(dx>40)bGo(B.i-1)},{passive:true});
+  bGo(i);
+}
 async function media(q){
+  stopBrowse();
   nav('media');const tab=q.get('tab')||'av',off=+q.get('o')||0,per=100;
   V.innerHTML=`<div class="bar"><h1>Media</h1><a class="chip" href="#/media?tab=av" style="${tab==='av'?'background:var(--ink);color:#fff':''}">Video &amp; audio</a>
-   <a class="chip" href="#/media?tab=img" style="${tab==='img'?'background:var(--ink);color:#fff':''}">Photo records</a><span class="sp"></span><span id="pg"></span></div>
-   <div class="warn">Media files are not copied here. Each entry opens the official file on justice.gov. Some released photos and videos are graphic or show people who were harmed; the Justice Department says victims' identities are redacted, but please open with care.</div>
+   <a class="chip" href="#/media?tab=img" style="${tab==='img'?'background:var(--ink);color:#fff':''}">Photo records</a>
+   <button class="btn" id="bbrowse" type="button">Browse</button>
+   <span class="sp"></span><span id="pg"></span></div>
+   <div class="warn">Media files are not shown here. Browse opens each official file on justice.gov in a second window, one at a time. Some released photos and videos are graphic or show people who were harmed; the Justice Department says victims' identities are redacted, but please open with care.</div>
    <div id="tb">${loading}</div>`;
   const r=await A(`/api/media?tab=${tab}&offset=${off}&limit=${per}`);$('#pg').innerHTML=pager(off,per,r.total);wirePager('/media',{tab},off,per);
   $('#tb').innerHTML=`<table class="t"><thead><tr><th>Record</th><th>Source</th><th>${tab==='av'?'Type':'Pages'}</th><th style="text-align:right">Size</th><th>Official file</th></tr></thead><tbody>
-   ${r.items.map(m=>`<tr><td style="font-family:var(--mono)">${m.efta}</td><td>${esc(dsName(m))}</td><td>${tab==='av'?esc(m.kind+' · .'+m.ext):fmtN(m.pages)+' · image-only'}</td><td class="n">${fmtB(m.bytes)}</td><td>${ext(m.url,'Open on justice.gov')}</td></tr>`).join('')}</tbody></table>`;
+   ${r.items.map((m,i)=>`<tr data-i="${off+i}" class="brow"><td style="font-family:var(--mono)">${m.efta}</td><td>${esc(dsName(m))}</td><td>${tab==='av'?esc(m.kind+' · .'+m.ext):fmtN(m.pages)+' · image-only'}</td><td class="n">${fmtB(m.bytes)}</td><td>${ext(m.url,'Open on justice.gov')}</td></tr>`).join('')}</tbody></table>`;
+  const begin=i=>startBrowse(r.items.slice(),off,r.total,tab,per,i);
+  $('#bbrowse').onclick=()=>begin(off);
+  $('#tb').querySelectorAll('tr.brow').forEach(tr=>{
+    tr.addEventListener('click',e=>{if(e.target.closest('a'))return;begin(+tr.dataset.i)});
+  });
 }
 /* Datasets */
 const DSNOTE={0:'Court records, FOIA, BOP video, Maxwell proffer, memoranda',1:'FBI search photographs · Dec 19, 2025',2:'Dec 2025',3:'Dec 2025',4:'Dec 2025',5:'Dec 2025',6:'Dec 2025',7:'Dec 2025',8:'Dec 22, 2025',9:'Jan 30, 2026 · largest set',10:'Jan 30, 2026',11:'Jan 30, 2026',12:'Jan 30, 2026'};
@@ -156,7 +209,7 @@ async function search(q){
   $('#hits').innerHTML=r.items.length?r.items.map(d=>`<a class="hit" href="${d.thread!=null?'#/t/'+d.thread:'#/r/'+d.efta+'?raw=1'}"><span class="m">${esc(d.efta)} · ${esc(dsName(d))} · ${esc(d.cls||d.kind)}${d.date?' · '+fmtD(d.date):''}</span><br>
    <b>${esc(d.title||d.subj||d.efta)}</b>${d.frm&&d.frm.length?`<span class="m"> — ${esc(d.frm.join(', '))}</span>`:''}<p>${d.excerpt}</p></a>`).join(''):`<div class="empty">No matches${S&&S.derive?' in the records processed so far':''}.</div>`;
 }
-async function route(){const{path,q}=qs();window.scrollTo(0,0);
+async function route(){const{path,q}=qs();if(path[0]!=="media")stopBrowse();window.scrollTo(0,0);
   try{switch(path[0]){case 't':return thread(path[1]);case 'r':case 'm':case 'd':return record(path[1],q);case 'docs':return docs(q);case 'people':return people(q);
    case 'media':return media(q);case 'datasets':return datasets();case 'gap':return gap();case 'about':return about();case 'search':return search(q);default:return inbox(q)}}
   catch(e){console.error(e);V.innerHTML=`<div class="empty">Couldn't reach the archive server. Please try again in a moment.</div>`}}

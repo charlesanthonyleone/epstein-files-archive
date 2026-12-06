@@ -87,6 +87,12 @@ table.t tfoot td{font-weight:600;background:var(--paper)}
 .hit .m{font:12px var(--mono);color:var(--mute)}
 .spin{padding:40px;text-align:center;color:var(--mute)}
 .pnav{display:flex;gap:8px;align-items:center;margin:8px 0}
+#bpanel{position:sticky;bottom:0;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:10px 20px;background:var(--card);border-top:1px solid var(--rule);box-shadow:0 -6px 16px rgba(0,0,0,.05)}
+#bpanel .bfacts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;font-size:13px;color:var(--mute)}
+#bpanel .bn{font:600 14px var(--mono);color:var(--ink)}
+#bpanel .bacts{display:flex;gap:8px;margin-left:auto}
+#bpanel .bhint{margin:0;flex:1 0 100%;font-size:12px;color:var(--mute)}
+table.t tr.brow{cursor:pointer}table.t tr.brow:hover{background:#faf8f2}
 @media (max-width:860px){
  .shell{grid-template-columns:1fr}.rail{position:fixed;left:0;top:64px;z-index:30;width:260px;background:var(--paper);transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.08)}
  body.nav .rail{transform:none}.menu{display:block}.brand{min-width:0}.brand small,.brand b,.count,.search kbd{display:none}.top{gap:10px;padding:0 12px}
