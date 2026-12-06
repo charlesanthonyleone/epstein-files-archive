@@ -124,7 +124,7 @@ async function datasets(){
 /* Not on jmail */
 async function gap(){
   nav('gap');V.innerHTML=loading;const G=await A('/api/gap');
-  if(!G.summary){V.innerHTML='<div class="prose"><h2>Not on jmail</h2><p>The comparison is being prepared.</p></div>';return}
+  if(!G.summary_html){V.innerHTML='<div class="prose"><h2>Not on jmail</h2><p>The comparison is being prepared.</p></div>';return}
   V.innerHTML=`<div class="prose" style="max-width:980px"><h2>Not on jmail</h2>${G.summary_html}
    <h3>By data set</h3><table class="t"><thead><tr><th>Source</th><th style="text-align:right">Official records</th><th style="text-align:right">Referenced on jmail</th><th style="text-align:right">Not on jmail</th><th style="text-align:right">Share missing</th></tr></thead><tbody>
    ${G.by_source.map(s=>`<tr><td><a href="#/docs?cls=all&ds=${s.ds}">${esc(s.name)}</a></td><td class="n">${fmtN(s.official)}</td><td class="n">${fmtN(s.jmail)}</td><td class="n">${fmtN(s.missing)}</td><td class="n">${s.pct}%</td></tr>`).join('')}</tbody></table>
