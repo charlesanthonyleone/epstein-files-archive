@@ -9,7 +9,8 @@ const N=n=>Number(n||0).toLocaleString('en-US');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const D=d=>{if(!d)return'Undated';const[y,m,dd]=d.slice(0,10).split('-');return m?`${MON[+m-1]} ${+dd}, ${y}`:y};
 const B=b=>!b?'':b>1e9?(b/1e9).toFixed(1)+' GB':b>1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1e3)+' KB';
-const dsN=r=>r.ds?'Data Set '+r.ds:(r.section||'Other DOJ release').replace(/-/g,' ');
+const SECN={'house-oversight-first-production':'House Oversight · DOJ first production','house-oversight-estate-batch-7':'House Oversight · Estate Batch 7','bop-video-footage':'DOJ · BOP video footage','foia-florida':'DOJ · FOIA Florida','maxwell-proffer':'DOJ · Maxwell proffer'};
+const dsN=r=>r.ds?'Data Set '+r.ds:(SECN[r.section]||('DOJ · '+(r.section||'other release').replace(/-/g,' ')));
 const ORG={epstein:'From Epstein’s email & devices',doj:'Produced by DOJ / FBI',unsorted:'Unsorted'};
 const ORGD={epstein:'Files that sit directly behind an email to or from Epstein’s accounts in DOJ’s numbering, i.e. that email’s attachments.',doj:'FBI search-warrant photographs (Data Set 1), Bureau of Prisons and MCC footage (Data Set 8 video, earlier DOJ disclosures), and media that follows an FBI or BOP record.',unsorted:'Everything no rule could place with confidence. Nothing is sorted by hand.'};
 let S=null, PEOPLE=null;
@@ -78,7 +79,7 @@ async function media(kind,origin,q){setApp(kind);const k=kind==='photos'?'photo'
  if(LIST.length)setTimeout(()=>{const t=$('.tile',V);t&&t.focus({preventScroll:true})},50)}
 function tileHTML(m,i){const vid=m.kind==='video';
  return`<div class="tile" tabindex="0" role="button" data-i="${i}" aria-label="${esc(m.efta)}"><div class="tile-img" data-th="${m.efta}" data-kind="${m.kind}"><span class="tile-wait"></span>${vid?'<span class="tile-play">▶</span>':''}</div>
- <div class="tile-cap"><span class="mono">${esc(m.efta)}</span><span class="tile-act">${starBtn(m.efta,m.kind)}<button class="ico" data-rep="${m.efta}" data-url="${esc(m.url||'')}" aria-label="Report" title="Report">⚑</button></span></div></div>`}
+ <div class="tile-cap"><span class="mono">${esc(m.efta)}<small class="tile-src">${esc(dsN(m))}</small></span><span class="tile-act">${starBtn(m.efta,m.kind)}<button class="ico" data-rep="${m.efta}" data-url="${esc(m.url||'')}" aria-label="Report" title="Report">⚑</button></span></div></div>`}
 function addTiles(items){const base=GR.wall.children.length;GR.wall.insertAdjacentHTML('beforeend',items.map((m,j)=>tileHTML(m,base+j)).join(''));
  [...GR.wall.children].slice(base).forEach(t=>{THO.observe(t);t.onclick=e=>{const b=e.target.closest('[data-rep]');if(b){e.preventDefault();report(b.dataset.rep,b.dataset.url);return}if(e.target.closest('.ico'))return;openViewer(LIST,+t.dataset.i)};
   t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openViewer(LIST,+t.dataset.i)}}});bindStars(GR.wall)}
@@ -196,7 +197,7 @@ let gpPrev={};function gp(){const g=navigator.getGamepads?[...navigator.getGamep
   if(b(0)&&!gpPrev.a){const t=document.activeElement.closest&&document.activeElement.closest('.tile');if(t)openViewer(LIST,+t.dataset.i)}gpPrev.a=b(0)
   if(b(3)&&!gpPrev.y){const st=document.activeElement.querySelector&&document.activeElement.querySelector('[data-star]');if(st)st.click()}gpPrev.y=b(3)}requestAnimationFrame(gp)}requestAnimationFrame(gp);
 /* ---------- report ---------- */
-function report(efta,url){const R=$('#report');$('#rpId').textContent=efta;$('#rpUrl').textContent=url;
+function report(efta,url){const R=$('#report');$('#rpNote').hidden=!/dropbox\.com/.test(url||'');$('#rpId').textContent=efta;$('#rpUrl').textContent=url;
  const body=`Record: ${efta}\nOfficial URL: ${url}\n\nI am requesting an additional redaction or removal of this record to protect a victim's privacy.\nWhat needs to be redacted (page and description):\n\n`;
  $('#rpDoj').href=`mailto:EFTA@usdoj.gov?subject=${encodeURIComponent('Redaction request: '+efta)}&body=${encodeURIComponent(body)}`;
  $('#rpCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(efta+' '+url);$('#rpCopy').textContent='Copied'};$('#rpCopy').textContent='Copy record and URL';

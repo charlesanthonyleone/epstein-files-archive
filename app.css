@@ -139,3 +139,5 @@ body.locked,body.vopen{overflow:hidden}a{color:inherit}button{font:inherit;color
 .note:focus{border-color:var(--acc)}.note.ok{border-color:#2e7d32}
 .svi{cursor:pointer}
 @media(max-width:600px){.pwall{grid-template-columns:repeat(2,1fr);gap:12px}}
+.rp-note{font-size:13.5px;color:var(--ink2);margin:0 0 12px;border-left:3px solid var(--acc);padding-left:10px}
+.tile-src{display:block;font:11px var(--sans);color:var(--m);letter-spacing:.02em;margin-top:2px}
