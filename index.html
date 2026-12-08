@@ -3,38 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Epstein Record — official releases, searchable</title>
-<meta name="description" content="Every email, document and media record the U.S. Department of Justice and Congress have officially released about Jeffrey Epstein, searchable, with a link to the official source for each item.">
+<title>The Epstein Record — official DOJ releases</title>
+<meta name="description" content="Every officially released Epstein record from the U.S. Department of Justice, as DOJ redacted it, organized into mail, photos, video, documents and people.">
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <link rel="preconnect" href="https://epstein-api.217-216-52-191.sslip.io">
 </head>
 <body>
-<header class="top">
-  <button class="menu" id="menuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
-  <a class="brand" href="#/inbox"><span class="seal">ER</span><span><b>The Epstein Record</b><small>Official DOJ &amp; Congressional releases</small></span></a>
-  <form class="search" id="searchForm" role="search">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
-    <input id="q" type="search" placeholder="Search every email and document" autocomplete="off">
-    <kbd>/</kbd>
+<div id="gate" class="gate" hidden>
+  <div class="gate-grain"></div>
+  <div class="gate-run" aria-hidden="true"></div>
+  <form id="gateForm" class="gate-in">
+    <p class="kick">United States Department of Justice · Epstein Files Transparency Act releases</p>
+    <h1>The Epstein<br>Record</h1>
+    <p class="gate-sub">Every officially released file, exactly as DOJ redacted it. Each file is fetched live from justice.gov when you open it. If DOJ removes a file, it disappears here too.</p>
+    <label for="pw">Password</label>
+    <div class="gate-row"><input id="pw" type="password" autocomplete="current-password" required><button type="submit">Enter</button></div>
+    <p id="gateMsg" class="gate-msg" role="alert"></p>
   </form>
-  <div class="count" id="topCount"></div>
-</header>
-<div class="shell">
-  <nav class="rail" id="rail">
-    <a href="#/inbox" data-nav="inbox"><i class="ic ic-inbox"></i>Inbox<em id="nInbox"></em></a>
-    <a href="#/docs" data-nav="docs"><i class="ic ic-doc"></i>Documents<em id="nDocs"></em></a>
-    <a href="#/media" data-nav="media"><i class="ic ic-media"></i>Media<em id="nMedia"></em></a>
-    <a href="#/people" data-nav="people"><i class="ic ic-people"></i>People<em id="nPeople"></em></a>
-    <a href="#/gap" data-nav="gap"><i class="ic ic-info"></i>Not on jmail</a>
-    <div class="rail-sep">Archive</div>
-    <a href="#/datasets" data-nav="datasets"><i class="ic ic-db"></i>Sources &amp; datasets</a>
-    <a href="#/about" data-nav="about"><i class="ic ic-info"></i>How this works</a>
-    <div class="rail-note">Every item links to its official copy on justice.gov. Redactions are the government's own; nothing here adds or removes any.</div>
-  </nav>
-  <main id="view" tabindex="-1"></main>
 </div>
+<header class="top" id="top">
+  <a class="brand" href="#/jmail/inbox"><b>The Epstein Record</b></a>
+  <nav class="apps" id="apps">
+    <a href="#/jmail/inbox" data-app="jmail">JMail</a>
+    <a href="#/case" data-app="case">Case Files Mail</a>
+    <a href="#/photos/epstein" data-app="photos">JPhotos</a>
+    <a href="#/videos/epstein" data-app="videos">JVideos</a>
+    <a href="#/drive" data-app="drive">JDrive</a>
+    <a href="#/people" data-app="people">JPeople</a>
+    <i class="apps-bar" id="appsBar"></i>
+  </nav>
+  <form class="search" id="searchForm" role="search"><input id="q" type="search" placeholder="Search everything" autocomplete="off"></form>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="viewer" class="viewer" hidden>
+  <div class="vbar">
+    <button id="vClose" class="vbtn" aria-label="Close">Close</button>
+    <div class="vtitle"><b id="vTitle"></b><span id="vMeta"></span></div>
+    <button id="vReport" class="vbtn vrep">Report</button>
+    <button id="vPrev" class="vbtn" aria-label="Previous">‹ Prev</button>
+    <span id="vPos" class="vpos"></span>
+    <button id="vNext" class="vbtn" aria-label="Next">Next ›</button>
+  </div>
+  <div id="vBody" class="vbody"></div>
+</div>
+<div id="report" class="report" hidden>
+  <div class="rp-in">
+    <button class="rp-x" id="rpClose" aria-label="Close">Close</button>
+    <h2>Report this file</h2>
+    <dl><dt>Record</dt><dd id="rpId"></dd><dt>Official URL</dt><dd id="rpUrl"></dd></dl>
+    <button id="rpCopy" class="rp-copy">Copy record and URL</button>
+    <a id="rpDoj" class="rp-act" href="#"><b>Ask DOJ for an additional victim redaction</b><span>Email EFTA@usdoj.gov, the address DOJ monitors for victims and their counsel to request removal or further redaction. The record ID and URL are filled in.</span></a>
+    <a class="rp-act" href="https://report.cybertip.org/" target="_blank" rel="noopener"><b>Report child sexual abuse material to NCMEC</b><span>The CyberTipline at report.cybertip.org. Include the record ID and URL above.</span></a>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
